@@ -1,124 +1,151 @@
 // src/pages/loginPage.jsx
-import { useState } from "react"
-import { Link } from "react-router-dom"
-import { useAuth } from "@/context/authContext"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { useState } from "react";
+import { useAuth } from "@/context/authContext";
+import { useNavigate } from "react-router-dom";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default function LoginPage() {
-  const { signInGoogle, signInEmail } = useAuth()
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
+  const { signInGoogle, signInEmail } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const navigate = useNavigate();
 
   async function handleEmailLogin(e) {
-    e.preventDefault()
-    setLoading(true)
-    setError(null)
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
     try {
-      await signInEmail(email, password)
+      await signInEmail(email, password);
+      navigate("/"); // your dashboard route
     } catch (err) {
-      setError(err?.message ?? "Login failed")
+      setError(err?.message ?? "Login failed");
     } finally {
-      setLoading(false)
+      setLoading(false);
+    }
+  }
+
+  async function handleGoogleLogin() {
+    setLoading(true);
+    setError(null);
+    try {
+      await signInGoogle();
+      navigate("/"); // your dashboard route
+    } catch (err) {
+      setError(err?.message ?? "Google login failed");
+    } finally {
+      setLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-background px-4">
-      <Card className="w-full max-w-lg rounded-2xl border-border/70 bg-card/95 backdrop-blur-sm shadow-xl">
-        <CardHeader className="space-y-2 text-center">
-          <CardTitle className="text-3xl font-bold">Welcome back</CardTitle>
-          <p className="text-sm text-muted-foreground">Login to your account</p>
-        </CardHeader>
+    // Hard-center relative to the viewport, regardless of parents
+    <div className="fixed inset-0 grid place-items-center p-4">
+      {/* soft background accents */}
+      <div className="pointer-events-none fixed -top-32 -left-24 h-[28rem] w-[28rem] rounded-full bg-rose-500/10 blur-3xl" />
+      <div className="pointer-events-none fixed -bottom-24 -right-24 h-[28rem] w-[28rem] rounded-full bg-indigo-500/10 blur-3xl" />
 
-        <CardContent className="space-y-6">
-          <form onSubmit={handleEmailLogin} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="m@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                required
-              />
+      {/* content */}
+      <div className="w-full max-w-md">
+        {/* brand */}
+        <div className="flex items-center justify-center gap-3 mb-6">
+          <div className="grid place-items-center h-10 w-10 rounded-full bg-rose-600 text-white shadow-sm" />
+          <span className="text-base font-semibold tracking-wide">ProductName</span>
+        </div>
+
+        <Card className="border-0 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.2)]">
+          <CardContent className="p-6 sm:p-8">
+            <div className="text-center space-y-1 mb-4">
+              <p className="text-sm text-zinc-500">
+                Welcome back! <span aria-hidden>👋</span>
+              </p>
+              <div className="text-2xl font-semibold">Login to your account</div>
             </div>
 
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
+            <form onSubmit={handleEmailLogin} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email">Username</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className="h-11"
+                />
+              </div>
+
+              <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
-                <Link
-                  to="#"
-                  className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
-                >
-                  Forgot your password?
-                </Link>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  className="h-11"
+                />
               </div>
-              <Input
-                id="password"
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-                required
-              />
+
+              {error && (
+                <div className="text-sm text-red-600 bg-red-50 border border-red-100 p-2 rounded-md">
+                  {error}
+                </div>
+              )}
+
+              <Button
+                type="submit"
+                disabled={loading}
+                className="w-full h-11 font-semibold tracking-wide"
+              >
+                {loading ? "Signing in…" : "Login"}
+              </Button>
+            </form>
+
+            {/* divider */}
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center" aria-hidden>
+                <div className="w-full border-t border-zinc-200" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-3 text-zinc-500">Or</span>
+              </div>
             </div>
 
-            {error && (
-              <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                {error}
-              </div>
-            )}
-
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Logging in…" : "Login"}
-            </Button>
-          </form>
-
-          {/* --- FIXED DIVIDER --- */}
-          <div className="flex items-center gap-4">
-            <div className="h-px flex-1 bg-border" />
-            <span className="text-xs text-muted-foreground whitespace-nowrap">
-              Or continue with
-            </span>
-            <div className="h-px flex-1 bg-border" />
-          </div>
-
-          {/* Only Google */}
-          <Button
-            variant="outline"
-            className="w-full"
-            onClick={signInGoogle}
-            disabled={loading}
-          >
-            <svg
-              className="mr-2 h-4 w-4"
-              viewBox="0 0 533.5 544.3"
-              xmlns="http://www.w3.org/2000/svg"
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleGoogleLogin}
+              disabled={loading}
+              className="w-full h-11 justify-center gap-2"
             >
-              <path fill="#4285f4" d="M533.5 278.4c0-18.6-1.7-37-5.2-54.8H272v103.8h147.1c-6.3 34.1-25.3 63-54 82.3v68h87.2c51.1-47 81.2-116.2 81.2-199.3z"/>
-              <path fill="#34a853" d="M272 544.3c73.4 0 135.2-24.2 180.2-65.6l-87.2-68c-24.2 16.3-55.2 25.9-93 25.9-71.5 0-132.1-48.3-153.8-113h-90v70.9c44.7 88.5 136.1 149.8 243.8 149.8z"/>
-              <path fill="#fbbc05" d="M118.2 323.7c-9.5-28.5-9.5-59.6 0-88.1v-70.9h-90c-37.5 74.7-37.5 155.3 0 230.1z"/>
-              <path fill="#ea4335" d="M272 106.1c39.9-.6 78.2 14.8 107.3 42.7l80.1-80.1C405.8 24.9 343.8 0 272 0 164.3 0 72.9 61.3 28.2 149.8l90 70.9C139.9 155.9 200.5 106.1 272 106.1z"/>
-            </svg>
-            Continue with Google
-          </Button>
+              <GoogleIcon className="h-5 w-5" />
+              Login with Gmail
+            </Button>
 
-          <p className="text-center text-sm text-muted-foreground">
-            Don&apos;t have an account?{" "}
-            <Link to="#" className="underline underline-offset-4 hover:text-foreground">
-              Sign up
-            </Link>
-          </p>
-        </CardContent>
-      </Card>
+            <p className="mt-6 text-center text-xs text-zinc-500">
+              By continuing, you agree to our{" "}
+              <a href="#" className="underline underline-offset-4">Terms</a> and{" "}
+              <a href="#" className="underline underline-offset-4">Privacy Policy</a>.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
     </div>
-  )
+  );
+}
+
+function GoogleIcon({ className = "h-5 w-5" }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#EA4335"
+        d="M12 10.2v3.84h5.45c-.24 1.24-1.48 3.63-5.45 3.63-3.28 0-5.95-2.72-5.95-6.07S8.72 5.56 12 5.56c1.86 0 3.11.79 3.82 1.48l2.6-2.5C17.05 3.21 14.74 2.3 12 2.3 6.97 2.3 2.9 6.37 2.9 11.4S6.97 20.5 12 20.5c6.91 0 9.59-4.83 9.59-7.36 0-.5-.05-.86-.12-1.24H12z"
+      />
+    </svg>
+  );
 }

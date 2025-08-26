@@ -74,8 +74,10 @@ body {
 }
 
 /* Full-height root so grid centering works on pages like Login */
-html, body, #root { height: 100%; }
 
+html, body, #root {
+  height: 100%;
+}
 /* Headings / buttons (optional demo styles) */
 h1 { font-size: 3.2em; line-height: 1.1; }
 button {
